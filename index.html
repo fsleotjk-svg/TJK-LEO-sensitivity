@@ -1,0 +1,71 @@
+<script>
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function clamp(v) {
+  return Math.max(0, Math.min(200, v));
+}
+
+function deviceLevel(name) {
+  name = name.toLowerCase();
+  if (name.includes("pro") || name.includes("ultra") || name.includes("iphone")) return "high";
+  if (name.includes("note") || name.includes("samsung") || name.includes("redmi")) return "mid";
+  return "low";
+}
+
+function generate() {
+  let model = document.getElementById("model").value || "Unknown Device";
+  let hs = parseInt(document.getElementById("hs").value);
+  let aim = parseInt(document.getElementById("aim").value);
+  let recoil = parseInt(document.getElementById("recoil").value);
+  let fire = document.getElementById("fire").value;
+
+  let level = deviceLevel(model);
+
+  let base;
+  if (level === "high") {
+    base = { g: 130, r: 125, x2: 120, x4: 110, awm: 90, look: 100 };
+  } else if (level === "mid") {
+    base = { g: 120, r: 115, x2: 110, x4: 100, awm: 85, look: 95 };
+  } else {
+    base = { g: 110, r: 105, x2: 100, x4: 90, awm: 80, look: 90 };
+  }
+
+  let hsBoost = Math.floor(hs / 5);
+  let aimBoost = Math.floor(aim / 10);
+  let recoilReduce = recoil * 2;
+
+  let g = clamp(rand(base.g, base.g + 25) + hsBoost + aimBoost - recoilReduce);
+  let r = clamp(rand(base.r, base.r + 25) + hsBoost + aimBoost - recoilReduce);
+  let x2 = clamp(rand(base.x2, base.x2 + 25) + hsBoost - recoilReduce);
+  let x4 = clamp(rand(base.x4, base.x4 + 20) + hsBoost - recoilReduce);
+  let awm = clamp(rand(base.awm, base.awm + 15) + hsBoost);
+  let look = clamp(rand(base.look, base.look + 30));
+
+  window.finalText =
+    "DEVICE: " + model + "\n" +
+    "General: " + g + "\n" +
+    "Red Dot: " + r + "\n" +
+    "2x Scope: " + x2 + "\n" +
+    "4x Scope: " + x4 + "\n" +
+    "AWM Scope: " + awm + "\n" +
+    "Free Look: " + look + "\n" +
+    "Fire Button: " + fire + "%";
+
+  document.getElementById("out").innerHTML =
+    "<b>📱 Device:</b> " + model + "<br><br>" +
+    "General: <b>" + g + "</b><br>" +
+    "Red Dot: <b>" + r + "</b><br>" +
+    "2x Scope: <b>" + x2 + "</b><br>" +
+    "4x Scope: <b>" + x4 + "</b><br>" +
+    "AWM Scope: <b>" + awm + "</b><br>" +
+    "Free Look: <b>" + look + "</b><br>" +
+    "Fire Button: <b>" + fire + "%</b>";
+}
+
+function copyText() {
+  navigator.clipboard.writeText(window.finalText);
+  alert("Copied!");
+}
+</script>
